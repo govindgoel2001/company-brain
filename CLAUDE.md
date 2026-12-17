@@ -4,6 +4,10 @@ This is the single place to open Claude from. Everything is reachable from here 
 `vaults/`, which holds links to your real folders. Nothing was moved or copied. A link is a
 pointer: deleting one never touches its target.
 
+When present, read `NOW.md` and the relevant dated note in `handoff/` before resuming work.
+Keep current commitments on that one page. Record a handoff when work changes hands.
+Older ledger history is in `state/archive/`. Keep real notes out of the template examples.
+
 Read `HOME.md` for the department table and what is linked. Read `org.config.json` for the
 machine-readable version of the same thing.
 

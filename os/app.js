@@ -53,7 +53,7 @@ let current = "overview";
 let currentDept = null;
 
 function bindNav() {
-  $$(".nav-item").forEach((b) => {
+  $$(".nav-item[data-view]").forEach((b) => {
     if (b.dataset.bound) return;
     b.dataset.bound = "1";
     b.addEventListener("click", () => show(b.dataset.view, b.dataset.dept));

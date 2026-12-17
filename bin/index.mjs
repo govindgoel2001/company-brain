@@ -20,7 +20,7 @@
  * exist at the end rather than the ones that existed at the start.
  */
 
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve, basename } from "node:path";
 
@@ -76,6 +76,9 @@ const roots = [...new Set(departments.flatMap((d) => d.paths ?? []))];
 // token, so it rides along with any tier that includes the memory department.
 if (!wanted || wanted.includes("memory")) {
   roots.push("departments", "state", "decisions.md", "HOME.md", "CLAUDE.md");
+  for (const optional of ["NOW.md", "handoff"]) {
+    if (existsSync(resolve(ROOT, optional))) roots.push(optional);
+  }
 }
 
 const gone = missingRoots(roots);

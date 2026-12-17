@@ -27,6 +27,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, realpathSync, mkdirSync, statSync, unlinkSync } from "node:fs";
 import { resolve, dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { sectionSpan } from "../lib/ledger.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CLAUDE_PROJECTS = join(process.env.USERPROFILE ?? process.env.HOME ?? "", ".claude", "projects");
@@ -296,10 +297,9 @@ async function withLock(filePath, fn) {
 
 function appendUnderHeading(filePath, heading, text) {
   const s = readFileSync(filePath, "utf8");
-  const heads = [...s.matchAll(/^## /gm)].map((m) => m.index);
-  const i = s.indexOf("## " + heading);
-  if (i < 0) throw new Error(`no "## ${heading}" in ${filePath}`);
-  const next = heads.find((h) => h > i) ?? s.length;
+  const span = sectionSpan(s, heading);
+  if (!span) throw new Error(`no "## ${heading}" in ${filePath}`);
+  const [i, next] = span;
   const body = s.slice(i, next).replace(/\s+$/, "").replace(/\n- Nothing (yet|logged yet)\.$/, "");
   writeFileSync(filePath, s.slice(0, i) + body + "\n" + text + "\n\n" + s.slice(next), "utf8");
 }

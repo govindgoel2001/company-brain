@@ -70,6 +70,7 @@ export function docTypeFor(absPath) {
   const base = rel.split("/").pop() ?? "";
 
   if (rel.startsWith("state/")) return "ledger";
+  if (rel === "now.md" || rel.startsWith("handoff/")) return "brief";
   if (rel.startsWith("departments/")) return "brief";
   if (base === "decisions.md") return "decision";
   if (base === "readme.md") return "readme";

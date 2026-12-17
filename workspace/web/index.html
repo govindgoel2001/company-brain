@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#201e27">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vesper">
+<title>Vesper</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-handoff" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v6h5M8 12h8M8 16h6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v6h5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><path d="M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM12 17v4M8 21h8" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><path d="M3 4h18v6H3zM3 14h18v6H3zM6 7h1M6 17h1" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2ZM11 19h2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2M16 7a4 4 0 1 0-8 0 4 4 0 0 0 8 0" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-sidebar" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-library" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-devices" viewBox="0 0 24 24"><path d="M11 16H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1M9 16v4m-4 0h6m5-10h4q2 0 2 2v7q0 2-2 2h-4q-2 0-2-2v-7q0-2 2-2Zm1.6 8.2h.8" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-network" viewBox="0 0 24 24"><path d="M8 6a2.4 2.4 0 1 1-4.8 0A2.4 2.4 0 1 1 8 6Zm12.8 0A2.4 2.4 0 1 1 16 6a2.4 2.4 0 1 1 4.8 0Zm-6.4 12a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 1 1 4.8 0ZM8 6h8M7 8l4 8m6-8-4 8" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-art" viewBox="0 0 24 24"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Zm-2 14 5-5 4 4 4-5 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-attach" viewBox="0 0 24 24"><path d="M21 11 12 20a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7L9 17.4a2 2 0 0 1-2.8-2.8l8.1-8.1" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-install" viewBox="0 0 24 24"><path d="M9 6H5q-2 0-2 2v11q0 2 2 2h14q2 0 2-2V8q0-2-2-2h-4M12 2v13m-4-4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-room" viewBox="0 0 24 24"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 3v-4a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2C11 9 9 11 2 12c7 1 9 3 10 10 1-7 3-9 10-10-7-1-9-3-10-10Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-mark" viewBox="0 0 40 40"><path fill="currentColor" d="M1 5C6 7 11 5 14 11L19 22 16 29 8 13C7 10 3 9 1 5ZM3 12C8 13 9 16 12 22 7 20 5 18 3 12ZM17 31 27 10C29 5 35 7 39 3L24 33C22 37 19 36 17 31Z"/><path fill="currentColor" d="M21 2Q21 8 26 8 21 9 20 15 20 9 15 9 20 8 21 2Z"/></symbol>
+<symbol id="i-claude" viewBox="0 0 24 24"><g stroke="#ff976c" stroke-width="2.4" stroke-linecap="round"><path transform="rotate(0 12 12)" d="M12 2v20"/><path transform="rotate(28 12 12)" d="M12 2v20"/><path transform="rotate(58 12 12)" d="M12 2v20"/><path transform="rotate(88 12 12)" d="M12 2v20"/><path transform="rotate(119 12 12)" d="M12 2v20"/><path transform="rotate(150 12 12)" d="M12 2v20"/></g></symbol>
+<symbol id="i-gemini" viewBox="0 0 24 24"><path fill="#88baff" d="M12 0Q13 10.5 24 12 13 13 12 24 11 13 0 12 11 11 12 0"/><path fill="#c9abfb" d="M12 0Q11 11 0 12h12z"/></symbol>
+<symbol id="i-codex" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"><path transform="rotate(0 12 12)" d="M8.4 14.1V7.5l5.8-3.3a5.65 5.65 0 0 1 7.4 7.9"/><path transform="rotate(60 12 12)" d="M8.4 14.1V7.5l5.8-3.3a5.65 5.65 0 0 1 7.4 7.9"/><path transform="rotate(120 12 12)" d="M8.4 14.1V7.5l5.8-3.3a5.65 5.65 0 0 1 7.4 7.9"/><path transform="rotate(180 12 12)" d="M8.4 14.1V7.5l5.8-3.3a5.65 5.65 0 0 1 7.4 7.9"/><path transform="rotate(240 12 12)" d="M8.4 14.1V7.5l5.8-3.3a5.65 5.65 0 0 1 7.4 7.9"/><path transform="rotate(300 12 12)" d="M8.4 14.1V7.5l5.8-3.3a5.65 5.65 0 0 1 7.4 7.9"/></g></symbol>
+<symbol id="i-grok" viewBox="0 0 24 24"><path fill="currentColor" d="M23 1 9 11l4 1-9 11 12-10-3-1z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M6 18A8.5 8.5 0 0 1 16 4.5M18 6a8.5 8.5 0 0 1-10 13.5"/></symbol>
+<symbol id="i-hermes" viewBox="0 0 24 24"><path fill="#efbe7c" d="M1 4h6l5 6 5-6h6l-8 9v6l-3 3-3-3v-6ZM2 10h3l3 4H5zm20 0h-3l-3 4h3z"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M2 11 22 3l-4 18-7-6-4 3 .5-5L2 11Zm5.5 2L17 7l-6 8" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></symbol>
+<symbol id="i-tools" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></g></symbol>
+</svg>
+<div class="sky" aria-hidden="true"></div>
+<div id="scrim"></div>
+<aside id="sidebar" class="glass" aria-label="Workspace">
+  <nav aria-label="Quick actions">
+    <span class="logo" aria-label="Vesper"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg></span>
+    <div class="rail">
+      <button type="button" class="circle new" data-action="new" aria-label="New room" title="New room"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      <button type="button" class="circle" data-action="search" aria-label="Search workspace (Ctrl or ⌘ K)" title="Search workspace (Ctrl or ⌘ K)"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button type="button" class="circle" data-action="sources" aria-label="Shared memory" title="Shared memory"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg></button>
+      <button type="button" class="circle" data-action="agents" aria-label="Switch agent" title="Switch agent"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg></button>
+      <button type="button" class="circle" data-action="devices" aria-label="Tailscale devices" title="Tailscale devices"><svg class="icon" aria-hidden="true"><use href="#i-devices"/></svg></button>
+    </div>
+    <div class="rail lower">
+      <button type="button" class="circle" data-action="wallpaper" aria-label="Switch artwork" title="Switch artwork"><svg class="icon" aria-hidden="true"><use href="#i-art"/></svg></button>
+      <button type="button" class="circle" data-action="install" aria-label="Install Vesper" title="Install Vesper"><svg class="icon" aria-hidden="true"><use href="#i-install"/></svg></button>
+      <span class="avatar" id="avatar" aria-label="Workspace">V</span>
+    </div>
+  </nav>
+  <div class="catalog">
+    <header><span>Vesper</span><button type="button" class="circle" data-action="toggle" aria-label="Close sidebar" title="Close sidebar"><svg class="icon" aria-hidden="true"><use href="#i-sidebar"/></svg></button></header>
+    <div class="catalog-scroll">
+      <button type="button" class="search" data-action="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+      <div class="workspace-links">
+        <button type="button" data-action="telegram"><svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg>Telegram<small id="topicCount"></small></button>
+        <button type="button" data-action="apps"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg>Skills &amp; apps</button>
+      </div>
+      <section class="rooms">
+        <h2>Rooms <button type="button" class="circle" data-action="new" aria-label="Create a room" title="Create a room"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></h2>
+        <div id="roomList"></div>
+      </section>
+      <section class="agents">
+        <h2>Agents <button type="button" class="circle" data-action="agents" aria-label="View all agents" title="View all agents"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></h2>
+        <div id="agentList"></div>
+      </section>
+    </div>
+    <button type="button" class="device-card" data-action="devices"><svg class="icon" aria-hidden="true"><use href="#i-devices"/></svg><span>Tailscale<small id="deviceCount">Checking devices…</small></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+</aside>
+<main>
+  <header class="toolbar">
+    <div class="crumb glass">
+      <button type="button" class="circle reveal" data-action="toggle" aria-label="Open sidebar" title="Open sidebar"><svg class="icon" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+      <svg class="icon" aria-hidden="true"><use href="#i-hash"/></svg><span id="roomName">General</span>
+      <button type="button" class="circle handoff" data-action="handoff" aria-label="Hand off to another app" title="Hand off to another app"><svg class="icon" aria-hidden="true"><use href="#i-handoff"/></svg></button>
+      <button type="button" class="circle" data-action="export" aria-label="Download conversation" title="Download conversation"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></button>
+    </div>
+    <div class="status glass">
+      <button type="button" data-action="devices"><span id="mode">Connecting</span></button>
+      <time id="clock"></time>
+    </div>
+  </header>
+  <section id="welcome">
+    <div class="date"><span id="today"></span></div>
+    <h1><span id="greeting">Welcome back,</span> <em id="owner">Vesper.</em></h1>
+    <div class="shortcuts">
+      <button class="glass" type="button" data-action="new"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New room</button>
+      <button class="glass" type="button" data-action="sources"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg>Shared memory</button>
+    </div>
+  </section>
+  <section id="thread" class="glass" aria-label="Conversation" hidden>
+    <div id="messages" role="log" aria-live="polite" tabindex="0"></div>
+  </section>
+  <form id="composer" class="glass">
+    <div id="notice" role="alert" hidden></div>
+    <button type="button" id="activeTools" data-action="tools" hidden></button>
+    <div id="attachments"></div>
+    <div class="entry">
+      <button type="button" class="choose" data-action="agents" aria-label="Choose agent" title="Choose agent or save a note"><span id="chosenAgent"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>Agent</span></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+      <textarea id="draft" aria-label="Message" rows="1" maxlength="20000" placeholder="Ask anything…" autocomplete="off"></textarea>
+      <button type="button" class="circle" id="toolsBtn" data-action="tools" aria-label="Memory and tools" title="Memory and tools"><svg class="icon" aria-hidden="true"><use href="#i-tools"/></svg></button>
+      <button type="button" class="circle" data-action="sources" aria-label="Attach shared context" title="Attach shared context"><svg class="icon" aria-hidden="true"><use href="#i-attach"/></svg></button>
+      <button type="submit" id="send" class="circle" title="Send" aria-label="Send" disabled><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </div>
+  </form>
+</main>
+<dialog id="panel" aria-labelledby="panelTitle" class="glass">
+  <header><h2 id="panelTitle"></h2><button type="button" class="circle" data-action="close" aria-label="Close" title="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+  <div id="panelBody"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
