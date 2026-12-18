@@ -29,6 +29,13 @@ The optional workspace runs on Python 3.10+ and includes two original background
 
 [![Vesper workspace showing the Acme demo](docs/workspace.png)](workspace/README.md)
 
+Open **Library** to find files used today, revisit the past week or focus on one project.
+Pin a brief, attach it to your next message or publish an excerpt to a private team board.
+**Connections** lists host tools and app accounts. **Usage** combines reported tokens
+with the subscription fees, bills and budgets you enter.
+
+[![Project library with recent files, Telegram topics and skills](docs/library.png)](workspace/README.md#find-the-files-you-use)
+
 Try the sample workspace from the repository root with a Python environment active.
 
 ```sh

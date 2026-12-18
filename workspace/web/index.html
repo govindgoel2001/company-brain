@@ -11,7 +11,9 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/desk.css">
 <script src="/app.js" defer></script>
+<script src="/desk.js" defer></script>
 </head>
 <body>
 <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -72,8 +74,10 @@
     <div class="catalog-scroll">
       <button type="button" class="search" data-action="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
       <div class="workspace-links">
+        <button type="button" data-action="desk"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg>Library<small>Ctrl J</small></button>
+        <button type="button" data-action="connections"><svg class="icon" aria-hidden="true"><use href="#i-tools"/></svg>Connections &amp; usage</button>
         <button type="button" data-action="telegram"><svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg>Telegram<small id="topicCount"></small></button>
-        <button type="button" data-action="apps"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg>Skills &amp; apps</button>
+        <button type="button" data-action="apps"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Skills &amp; apps</button>
       </div>
       <section class="rooms">
         <h2>Rooms <button type="button" class="circle" data-action="new" aria-label="Create a room" title="Create a room"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></h2>
@@ -105,7 +109,7 @@
     <h1><span id="greeting">Welcome back,</span> <em id="owner">Vesper.</em></h1>
     <div class="shortcuts">
       <button class="glass" type="button" data-action="new"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New room</button>
-      <button class="glass" type="button" data-action="sources"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg>Shared memory</button>
+      <button class="glass" type="button" data-action="desk"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg>Library</button>
     </div>
   </section>
   <section id="thread" class="glass" aria-label="Conversation" hidden>
@@ -128,6 +132,7 @@
   <header><h2 id="panelTitle"></h2><button type="button" class="circle" data-action="close" aria-label="Close" title="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
   <div id="panelBody"></div>
 </dialog>
+<dialog id="desk" aria-label="Company Brain" class="glass"></dialog>
 <div id="toast" role="status" hidden></div>
 </body>
 </html>

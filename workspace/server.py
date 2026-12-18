@@ -24,6 +24,8 @@ from starlette.routing import Route
 
 import providers as P
 import workspace as W
+import desk
+import team
 from catalog import Catalog
 from sources import SOURCE_ID_RE, Sources
 from store import Busy, Conflict, NotFound, Store
@@ -35,6 +37,7 @@ CTRL_RE = re.compile(r"[\x00-\x1f\x7f]")
 MAX_BODY, MAX_TEXT, MAX_NAME, MAX_SOURCES = 256_000, 20_000, 80, 3
 
 STATIC = {
+    "/desk.js": ("desk.js", "text/javascript"), "/desk.css": ("desk.css", "text/css"),
     "/fresco.webp": ("fresco.webp", "image/webp"),
     "/": ("index.html", "text/html"), "/index.html": ("index.html", "text/html"),
     "/style.css": ("style.css", "text/css"), "/app.js": ("app.js", "text/javascript"),
@@ -74,6 +77,8 @@ class Config:
     demo: bool = False
     grok_verified: bool = False
     hermes_context: str = ""
+    codex_mcp: bool = False
+    team: bool = False
 
     @classmethod
     def from_env(cls, env=os.environ) -> "Config":
@@ -83,6 +88,8 @@ class Config:
         c.origin = env.get("VESPER_ORIGIN", "").strip()
         c.display_name = env.get("VESPER_DISPLAY_NAME", "Vesper").strip()[:24] or "Vesper"
         c.demo = env.get("VESPER_DEMO") == "1"
+        c.codex_mcp = env.get("VESPER_CODEX_MCP") == "1"
+        c.team = env.get("VESPER_TEAM") == "1"
         c.grok_verified = env.get("VESPER_GROK_SUBSCRIPTION") == "verified"
         c.hermes_context = env.get("VESPER_HERMES_CONTEXT", "").strip()
         if env.get("VESPER_DATA_DIR"):
@@ -109,6 +116,7 @@ class Guard:
 
     def __init__(self, app, cfg: Config):
         self.app, self.cfg = app, cfg
+        self.portal = None
 
     def check(self, scope) -> tuple[int, str] | None:
         cfg, hdrs = self.cfg, {}
@@ -154,6 +162,8 @@ class Guard:
             if scope["type"] == "websocket":
                 await send({"type": "websocket.close", "code": 1008})
             return
+        if self.portal and scope["path"] in ("/team", "/team.js", "/team.css", "/api/board"):
+            return await self.portal(scope, receive, send)
         api = scope["path"].startswith("/api/")
 
         async def send_secure(msg):
@@ -208,7 +218,7 @@ def create_app(cfg: Config | None = None, providers: dict | None = None, devices
     sandbox.mkdir(parents=True, exist_ok=True)
     store = Store(data_dir / "vesper.db")
     provs = providers if providers is not None else P.default_providers(cfg, cwd=str(sandbox))
-    catalog = Catalog(cfg.work_root or ROOT / "data", ROOT.parent if not cfg.work_root else None)
+    catalog = Catalog(cfg.work_root or ROOT / "data", ROOT.parent if not cfg.work_root else None, store)
     apps = catalog.apps
     srcs = sources or catalog
     devices_fn = devices or P.tailscale_devices
@@ -336,6 +346,8 @@ def create_app(cfg: Config | None = None, providers: dict | None = None, devices
             s = store.snapshot(sid, mid)
         else:
             s = await asyncio.to_thread(srcs.get, sid)
+            if s:
+                store.track(sid, "opened")
             s = {"title": s["title"], "text": s["text"], "kind": s["kind"]} if s else store.snapshot(sid)
         if not s:
             _err(404, "source not found")
@@ -383,6 +395,7 @@ def create_app(cfg: Config | None = None, providers: dict | None = None, devices
         store.recover_interrupted()
 
     routes = [
+        *desk.routes(store, srcs, cfg, _json_body),
         Route("/api/tool",tool,methods=["POST"]),
         Route("/api/state", state, methods=["GET"]),
         Route("/api/rooms", create_room, methods=["POST"]),
@@ -396,6 +409,8 @@ def create_app(cfg: Config | None = None, providers: dict | None = None, devices
                     exception_handlers={HTTPException: http_error, Exception: server_error})
     app.router.redirect_slashes = False  # exact paths only
     guard = Guard(app, cfg)
+    if cfg.team and cfg.mode == "tailscale" and not cfg.demo:
+        guard.portal = team.portal(cfg, store, Guard, _json_body, app.exception_handlers)
     guard.store, guard.tasks = store, tasks  # for tests/inspection
     return guard
 

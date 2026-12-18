@@ -17,6 +17,7 @@ PATTERNS = (
     ("shared-memory", "memories.jsonl", "memory"),
     ("skills", "*/SKILL.md", "skill"),
     ("skills", "*/references/*.md", "reference"),
+    ("projects", "*/*.md", "project"), ("projects", "*/*.txt", "project"),
     ("context", "README.md", "index"),
 )
 MAX_BYTES = 512_000
@@ -43,6 +44,8 @@ def _render_memory(raw: str) -> str:
 
 
 def _title(text: str, path: Path, kind: str) -> str:
+    if kind == "import":
+        return path.stem
     if kind == "skill":
         return path.parent.name.replace("-", " ").title()
     if kind == "lane":
@@ -100,6 +103,9 @@ class Sources:
             return None
         return redact(_render_memory(raw) if kind == "memory" else raw)
 
+    def _updated(self, p, kind):
+        return _iso(p.stat().st_mtime)
+
     def list(self) -> list[dict]:
         items = []
         for sid, (p, kind) in self._scan().items():
@@ -107,7 +113,7 @@ class Sources:
             if text is None:
                 continue
             try:
-                items.append({"id": sid, "title": _title(text, p, kind), "kind": kind, "updated": _iso(p.stat().st_mtime)})
+                items.append({"id": sid, "title": _title(text, p, kind), "kind": kind, "updated": self._updated(p, kind)})
             except OSError:
                 continue
         return sorted(items, key=lambda s: s["updated"], reverse=True)

@@ -21,6 +21,23 @@ CREATE TABLE IF NOT EXISTS messages(
   text TEXT NOT NULL, created TEXT NOT NULL, status TEXT NOT NULL,
   sources TEXT NOT NULL DEFAULT '[]', request_id TEXT UNIQUE, reply_id TEXT);
 CREATE INDEX IF NOT EXISTS messages_room ON messages(room_id, seq);
+CREATE TABLE IF NOT EXISTS imports(
+  sid TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS filing(
+  sid TEXT PRIMARY KEY, project TEXT NOT NULL, pinned INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS activity(sid TEXT, action TEXT, happened TEXT);
+CREATE INDEX IF NOT EXISTS recent_activity ON activity(happened, sid);
+CREATE TABLE IF NOT EXISTS model_calls(
+  agent TEXT, created TEXT, input INTEGER, output INTEGER, cached INTEGER);
+CREATE INDEX IF NOT EXISTS calls_by_date ON model_calls(created);
+CREATE TABLE IF NOT EXISTS accounts(
+  service TEXT, month TEXT, plan TEXT, fee INTEGER, spend INTEGER, tokens INTEGER,
+  budget INTEGER, allowance INTEGER, PRIMARY KEY(service, month));
+CREATE TABLE IF NOT EXISTS teammates(
+  project TEXT, login TEXT, role TEXT, PRIMARY KEY(project, login));
+CREATE TABLE IF NOT EXISTS board(
+  id INTEGER PRIMARY KEY, project TEXT, author TEXT, title TEXT, body TEXT, created TEXT);
+CREATE INDEX IF NOT EXISTS board_project ON board(project,id);
 CREATE TABLE IF NOT EXISTS attachments(
   message_id TEXT NOT NULL REFERENCES messages(id), source_id TEXT NOT NULL,
   title TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, captured TEXT NOT NULL,
@@ -78,6 +95,10 @@ class Store:
     def q(self, sql, args=()):
         with self.lock:
             return self.db.execute(sql, args).fetchall()
+
+    def track(self, sid, action):
+        with self.tx() as db:
+            db.execute("INSERT INTO activity VALUES(?,?,?)", (sid, action, now()))
 
     # --- rooms -----------------------------------------------------------
     def list_rooms(self) -> list[dict]:

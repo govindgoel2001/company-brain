@@ -51,9 +51,11 @@ def _ev(**kw):
 
 def test_codex_run_argv_stdin_and_parse():
     out = "\n".join([_ev(type="thread.started"), _ev(type="item.completed", item={"type": "reasoning", "text": "hm"}),
-                     _ev(type="item.completed", item={"type": "agent_message", "text": "hello"}), _ev(type="turn.completed")])
+                     _ev(type="item.completed", item={"type": "agent_message", "text": "hello"}),
+                     _ev(type="turn.completed", usage={"input_tokens":60,"cached_input_tokens":30,"output_tokens":10})])
     rec = Rec(CODEX_LOGIN, (0, out, "progress"))
-    assert P.Codex(runner=rec, cwd="/sandbox").run("PROMPT") == "hello"
+    reply = P.Codex(runner=rec, cwd="/sandbox").run("PROMPT")
+    assert reply == "hello" and reply.counts == (60, 10, 30)
     assert rec.calls[0]["argv"] == ["codex", "login", "status"]
     c = rec.calls[1]
     assert c["argv"] == ["codex", "exec", "--ignore-user-config", "--ephemeral", "-s", "read-only",
@@ -88,11 +90,13 @@ def test_claude_status_variants():
 
 
 def test_claude_run():
-    rec = Rec(CLAUDE_LOGIN, (0, "  answer \n", ""))
-    assert P.Claude(runner=rec).run("Q") == "answer"
+    rec = Rec(CLAUDE_LOGIN, (0, json.dumps({"result":"  answer \n", "usage":{
+        "input_tokens":10,"cache_read_input_tokens":20,"cache_creation_input_tokens":5,"output_tokens":4}}), ""))
+    answer = P.Claude(runner=rec).run("Q")
+    assert answer == "answer" and answer.counts == (35, 4, 20)
     assert rec.calls[0]["argv"] == ["claude", "auth", "status", "--json"]
     assert rec.calls[1]["argv"] == ["claude", "-p", "--restricted", "--strict-mcp-config", "--tools", "",
-                                    "--no-session-persistence"]
+                                    "--no-session-persistence", "--output-format", "json"]
     assert rec.calls[1]["input"] == "Q"
     with pytest.raises(P.ProviderError, match="empty reply"):
         P.Claude(runner=Rec(CLAUDE_LOGIN, (0, "  ", ""))).run("Q")

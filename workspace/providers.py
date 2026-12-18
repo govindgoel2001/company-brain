@@ -88,6 +88,29 @@ def _finish(name: str, rc: int, out: str, err: str) -> str:
     return text[:MAX_REPLY]
 
 
+class Reply(str):
+    """Keep the text interface. Retain only token counters from CLI envelopes."""
+
+    def __new__(cls, text, usage=None):
+        obj = super().__new__(cls, text)
+        u = usage if isinstance(usage, dict) else {}
+
+        def read(*keys):
+            for key in keys:
+                n = u.get(key)
+                if type(n) is int and 0 <= n < 10**12:
+                    return n
+
+        incoming = read("input_tokens", "prompt_tokens", "promptTokenCount", "inputTokens")
+        outgoing = read("output_tokens", "completion_tokens", "candidatesTokenCount", "outputTokens")
+        cached = read("cached_input_tokens", "cache_read_input_tokens", "cachedContentTokenCount")
+        # Claude reports uncached input separately. Codex already includes cached input.
+        if incoming is not None and ("cache_creation_input_tokens" in u or "cache_read_input_tokens" in u):
+            incoming += (read("cache_creation_input_tokens") or 0) + (read("cache_read_input_tokens") or 0)
+        obj.counts = incoming, outgoing, cached
+        return obj
+
+
 class Provider:
     id = ""
     name = ""
@@ -152,7 +175,7 @@ class Codex(Provider):
         rc, out, err = self.runner(self.ARGV, prompt, RUN_TIMEOUT, self.cwd)
         if rc != 0:
             _finish(self.name, rc, out, err)
-        texts, seen = [], False
+        texts, seen, usage = [], False, None
         for raw in out.splitlines():
             try:
                 ev = json.loads(raw)
@@ -161,6 +184,8 @@ class Codex(Provider):
             if not isinstance(ev, dict):
                 continue
             seen = True
+            if ev.get("type") == "turn.completed":
+                usage = ev.get("usage")
             item = ev.get("item") if isinstance(ev.get("item"), dict) else None
             if item and item.get("type") == "error":
                 raise ProviderError(_safe_failure("Codex", str(item.get("message") or "")))
@@ -175,13 +200,14 @@ class Codex(Provider):
                 raise ProviderError(_safe_failure("Codex", str(msg or "")))
         if not seen:
             raise ProviderError("Codex produced no recognizable --json output; reply discarded")
-        return _finish(self.name, 0, "\n\n".join(t for t in texts if t.strip()), err)
+        return Reply(_finish(self.name, 0, "\n\n".join(t for t in texts if t.strip()), err), usage)
 
 
 class Claude(Provider):
     id, name = "claude", "Claude"
     verifies_on_run = True
-    ARGV = ["claude", "-p", "--restricted", "--strict-mcp-config", "--tools", "", "--no-session-persistence"]
+    ARGV = ["claude", "-p", "--restricted", "--strict-mcp-config", "--tools", "",
+            "--no-session-persistence", "--output-format", "json"]
     NEED_LOGIN = "Claude Pro needs a verified subscription login on this host. Run `claude auth login`."
 
     def check(self):
@@ -201,7 +227,15 @@ class Claude(Provider):
     def run(self, prompt):
         self.preflight()
         rc, out, err = self.runner(self.ARGV, prompt, RUN_TIMEOUT, self.cwd)
-        return _finish(self.name, rc, out, err)
+        if rc or not out.strip():
+            return _finish(self.name, rc, out, err)
+        try:
+            obj = json.loads(out)
+        except ValueError:
+            obj = None
+        if not isinstance(obj, dict) or obj.get("is_error") or not isinstance(obj.get("result"), str):
+            raise ProviderError(_safe_failure(self.name, out))
+        return Reply(_finish(self.name, rc, obj["result"], err), obj.get("usage"))
 
 
 class Gemini(Provider):
@@ -241,7 +275,7 @@ class Gemini(Provider):
                 r = ev.get("result") if isinstance(ev.get("result"), dict) else {}
                 resp = r.get("response")
                 if r.get("status") == "SUCCESS" and isinstance(resp, str) and resp.strip():
-                    return resp.strip()[:MAX_REPLY]
+                    return Reply(resp.strip()[:MAX_REPLY], r.get("usage") or r.get("usageMetadata") or ev.get("usage"))
                 raise ProviderError(f"{self.name} returned status {_token(r.get('status'))!r}")
         raise ProviderError(f"{self.name} produced no result (exit {rc}). CLI output isn't saved; check the CLI on this host.")
 
@@ -288,7 +322,7 @@ class Grok(Provider):
             if isinstance(obj,dict) and not obj.get("is_error") and obj.get("subtype")=="success":
                 text = obj.get("text") or obj.get("result")
                 if isinstance(text,str):
-                    return _finish(self.name,p.returncode,text,p.stderr)
+                    return Reply(_finish(self.name,p.returncode,text,p.stderr), obj.get("usage"))
         except (OSError, ValueError, subprocess.TimeoutExpired):
             pass
         raise ProviderError("Grok did not return a reply. Check the subscription login and usage limit.")

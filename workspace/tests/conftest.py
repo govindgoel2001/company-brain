@@ -42,7 +42,8 @@ class FakeProvider(P.Provider):
 def env(tmp_path):
     web = tmp_path / "web"
     web.mkdir()
-    for n in ("index.html", "style.css", "app.js", "sw.js", "manifest.webmanifest", "icon.svg"):
+    for n in ("index.html", "style.css", "app.js", "sw.js", "manifest.webmanifest", "icon.svg",
+              "desk.js", "desk.css", "team.html", "team.js", "team.css"):
         (web / n).write_text(f"/* {n} */")
     work = tmp_path / "work"
     files = {
