@@ -50,7 +50,7 @@ function expand(p) {
 
 let cfg;
 try {
-  cfg = JSON.parse(await readFile(join(ROOT, CONFIG), "utf8"));
+  cfg = JSON.parse(await readFile(resolve(ROOT, CONFIG), "utf8"));
 } catch (e) {
   die(`Could not read ${CONFIG}\n  ${e.message}\n\n  Copy one of the examples to start:\n    cp examples/solo-creator.json org.config.json`);
 }

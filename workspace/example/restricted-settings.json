@@ -1,0 +1,8 @@
+{
+  "useG1Credits": false,
+  "allowNonWorkspaceAccess": false,
+  "toolPermission": "request-review",
+  "permissions": {
+    "deny": ["command(*)", "unsandboxed(*)", "write_file(*)", "read_file(*)", "execute_url(*)", "read_url(*)", "mcp(*)"]
+  }
+}

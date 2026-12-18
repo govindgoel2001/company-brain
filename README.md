@@ -12,14 +12,47 @@ This is one place to open Claude from, one ledger per department, and nothing mo
 npm run init && npm run doctor
 ```
 
-Needs Node 18+ and [Claude Code](https://claude.com/claude-code). Works on Windows, macOS
-and Linux. No npm dependencies, in this or in any part of it.
+The router runs on Node 18+ with no npm dependencies. Use [Claude Code](https://claude.com/claude-code)
+for the built-in commands. Windows, macOS and Linux are supported.
 
 That much is the router, and it is the whole thing for most people. There is a second stage
 if you want it, which indexes everything the router links and hands your sessions semantic
 search over it as MCP tools. It needs a Postgres database and a local embedding model, it is
 off until you set it up, and the router does not care either way. See
 [retrieval](#retrieval-the-optional-second-stage).
+
+## Vesper workspace
+
+Pick up a saved Telegram conversation, bring in the relevant ledger, and switch assistants without
+starting a new thread. Click a source under an answer to see the passage the assistant received.
+The optional workspace runs on Python 3.10+ and includes two original backgrounds.
+
+[![Vesper workspace showing the Acme demo](docs/workspace.png)](workspace/README.md)
+
+Open **Library** to find files used today, revisit the past week or focus on one project.
+Pin a brief, attach it to your next message or publish an excerpt to a private team board.
+**Connections** lists host tools and app accounts. **Usage** combines reported tokens
+with the subscription fees, bills and budgets you enter.
+
+[![Project library with recent files, Telegram topics and skills](docs/library.png)](workspace/README.md#find-the-files-you-use)
+
+Try the sample workspace from the repository root with a Python environment active.
+
+```sh
+python -m pip install -r workspace/requirements.txt
+npm run workspace -- --demo
+```
+
+Open [the demo](http://127.0.0.1:48763) and choose **Telegram → Main → Continue in a room**.
+Save a note and open its source. The demo uses sample files and needs no accounts.
+
+Run `npm run workspace` for [your workspace](http://127.0.0.1:48760). It reads local briefs,
+ledgers, priorities, skills and handoffs. You can add saved Telegram feeds and app snapshots,
+or enable subscription CLIs individually. Local retrieval and read-only tool calls are opt-in per message.
+See the [setup, provider and privacy guide](workspace/README.md).
+
+The existing dashboard is available with `npm run os` on Node 22+ at
+[localhost:4180](http://127.0.0.1:4180). It links to the default workspace address.
 
 ---
 
@@ -125,6 +158,17 @@ Two agents in `.claude/agents/`: **librarian** (find and file across the linked 
 
 ---
 
+## Keeping context across sessions
+
+Keep today's priorities in a local [NOW.md](templates/now.md). Before switching assistants,
+leave a dated [handoff](templates/handoff.md) in `handoff/`. The workspace reads these
+records and the optional indexer treats them as briefs. Both locations are ignored by Git.
+
+Preview old ledger entries with `npm run ledgers`. To move entries older than 14 days into
+`state/archive/`, run `npm run ledgers -- --apply`. Pass `--days 30` to change the cutoff.
+The command checks the combined contents before and after writing. Archived entries remain
+searchable. Rerunning the command at the same cutoff leaves the files unchanged.
+
 ## Retrieval, the optional second stage
 
 The router makes a session open in the right place with the right context. It cannot answer
@@ -157,6 +201,11 @@ query is embedded by the same model that embedded the corpus. Vectors are only c
 vectors from the same model, so switching models means `--rebuild`.
 
 **Day to day.**
+
+For an existing database through migration 0017, apply
+[0018](supabase/migrations/0018_rank_sources_and_seed_graph.sql) to rank link expansion
+by the strongest matching documents. Maintained briefs get more weight than imported
+chat transcripts. Run `npm run eval` to check the result on your own corpus.
 
 | Command | What it does |
 |---|---|

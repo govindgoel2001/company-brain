@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team board · Vesper</title>
+<link rel="stylesheet" href="/team.css">
+<script src="/team.js" defer></script>
+</head>
+<body>
+<header>Vesper &nbsp; / &nbsp; Team</header>
+<main>
+<h1>Project board</h1>
+<select id="projects" aria-label="Project"></select>
+<button id="refresh" type="button">Refresh</button>
+<p id="status" role="status"></p>
+<form hidden>
+<textarea required maxlength="4000" placeholder="Write a project note" aria-label="Note"></textarea>
+<button type="submit">Post note</button>
+</form>
+<section aria-label="Shared posts"></section>
+</main>
+</body>
+</html>

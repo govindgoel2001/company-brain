@@ -5,14 +5,13 @@
  * read a small text file, and get out of the way when he wants the real thing:
  * open it in whatever program owns it, or show it sitting in Explorer.
  *
- * Everything here is read-only apart from `open`, which hands the path to the
- * shell and does not care what happens next. Nothing writes, renames or
- * deletes, which is deliberate: the vaults are his real folders and a browser
- * tab is the wrong place to be able to destroy one by misclicking.
+ * Opening a file reveals it in Explorer. The dashboard never launches the
+ * selected file or gives the browser permission to change it.
  */
 
 import { readdir, stat, readFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
+import { realpathSync, statSync } from "node:fs";
 import { join, dirname, resolve, extname, basename, sep } from "node:path";
 
 const HOME = process.env.USERPROFILE || process.env.HOME || "";
@@ -33,16 +32,17 @@ function within(root, p) {
 }
 
 export function allowed(p) {
-  if (!p) return false;
+  if (!HOME || !p) return false;
   try {
-    return within(HOME, p);
+    const real = realpathSync(p);
+    return within(HOME, p) && within(realpathSync(HOME), real) &&
+      !real.split(sep).some(part => /^(?:\.env(?:\..*)?|\.ssh|\.gnupg|\.aws|\.azure|\.kube|\.git|\.npmrc|credentials(?:\.json)?|auth\.json|\.mcp\.json)$/i.test(part));
   } catch {
     return false;
   }
 }
 
-/* The noise that makes a tree unreadable. Hidden dotfiles stay visible: he has
-   .claude and .env in places that matter. */
+/* Skip generated output and hidden credentials in the tree. */
 const SKIP = new Set(["node_modules", ".git", "__pycache__", ".venv", "dist", ".next"]);
 
 const TEXT = new Set([
@@ -73,6 +73,7 @@ export async function listDir(path) {
   for (const d of names) {
     if (SKIP.has(d.name)) continue;
     const full = join(path, d.name);
+    if (!allowed(full)) continue;
     let size = 0;
     let modified = null;
     try {
@@ -121,20 +122,17 @@ export async function peek(path, max = 80_000) {
 /**
  * Hand it to Windows.
  *
- * `reveal` opens Explorer with the file already selected, which is the answer
- * to "where is it". `open` hands it to whatever program owns the extension.
+ * Reveal selects the file. Open shows the containing folder.
  *
- * Explorer is spawned rather than `cmd /c start` because start is a shell
- * builtin and would mean a shell, and `/select,` has to arrive as one
- * unquoted argument or Explorer opens the user's Documents folder instead.
- * Explorer also exits non-zero on success, so the exit code is ignored.
+ * Explorer receives an argument array and can return a nonzero status on success.
  */
 export function reveal(path, { select = true } = {}) {
   if (!allowed(path)) throw new Error("that path is outside your home folder");
   if (!WIN) throw new Error("this only knows how to do it on Windows");
-  const args = select ? [`/select,${path}`] : [path];
+  const file = realpathSync(path);
+  const args = select ? [`/select,${file}`] : [statSync(file).isDirectory() ? file : dirname(file)];
   const p = spawn("explorer.exe", args, {
-    windowsVerbatimArguments: true,
+    windowsVerbatimArguments: false,
     windowsHide: false,
     detached: true,
     stdio: "ignore",

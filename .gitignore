@@ -14,6 +14,19 @@
 # Your config has your real filesystem paths in it. The committed
 # org.config.json is the generic default; yours should stay local.
 /org.config.local.json
+/NOW.md
+/handoff/
+/workspace/runtime/
+/workspace/data/
+/var/
+/workspace/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.sqlite*
+*.db
+*.db-shm
+*.db-wal
 
 node_modules/
 .DS_Store

@@ -700,6 +700,14 @@ const routes = {
 };
 
 const server = createServer(async (req, res) => {
+  const host = req.headers.host;
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+  if (![`127.0.0.1:${PORT}`, `localhost:${PORT}`].includes(host) ||
+      (req.method === "POST" && req.headers.origin !== `http://${host}`)) {
+    return json(res, 403, {error: "Open the dashboard on its local address."});
+  }
   const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
   const key = `${req.method} ${url.pathname}`;
 
@@ -726,7 +734,7 @@ const server = createServer(async (req, res) => {
 
     if (key === "GET /api/file") {
       const path = url.searchParams.get("path") || "";
-      if (!existsSync(path) || !IMAGE_EXT.has(extname(path).toLowerCase())) {
+      if (!allowed(path) || !existsSync(path) || !IMAGE_EXT.has(extname(path).toLowerCase())) {
         return json(res, 404, { error: "not an image on this machine" });
       }
       const buf = await readFile(path);
